@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JETZT — Cre8 x Nalim</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --night:    #0a0804;
+      --deep:     #120e06;
+      --amber:    #c8852a;
+      --gold:     #e8c47a;
+      --silver:   #c8b89a;
+      --frost:    rgba(200, 184, 154, 0.08);
+      --glass-bg: rgba(18, 14, 6, 0.5);
+      --glass-border: rgba(200, 184, 154, 0.15);
+      --glass-shine: rgba(232, 196, 122, 0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--night);
+      color: var(--silver);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── VIDEO BACKGROUND ── */
+    .bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-video-wrap video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.22;
+      filter: saturate(0.6) brightness(0.7);
+    }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 100%, rgba(160, 100, 30, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 0%, rgba(10, 8, 4, 0.7) 0%, transparent 70%),
+        linear-gradient(170deg, rgba(10,8,4,0.55) 0%, rgba(10,8,4,0.85) 100%);
+    }
+
+    /* ── NOISE GRAIN ── */
+    .grain {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 256px;
+    }
+
+    /* ── LAYOUT ── */
+    main {
+      position: relative; z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1.5rem 5rem;
+    }
+
+    /* ── NAV ── */
+    nav {
+      width: 100%; max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2rem 0 0;
+      opacity: 0;
+      animation: fadeSlideDown 0.7s ease 0.1s forwards;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      opacity: 0.7;
+    }
+    .nav-date {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--silver);
+      opacity: 0.5;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      width: 100%; max-width: 900px;
+      margin-top: clamp(3rem, 8vw, 7rem);
+      opacity: 0;
+      animation: fadeSlideUp 0.9s cubic-bezier(.16,1,.3,1) 0.3s forwards;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 1rem;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(6rem, 18vw, 14rem);
+      line-height: 0.88;
+      color: #fff;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #fff 40%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-artists {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-top: 1rem;
+      opacity: 0.75;
+    }
+    .hero-artists span {
+      color: var(--gold);
+      opacity: 1;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 100%; max-width: 900px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-border) 30%, var(--amber) 50%, var(--glass-border) 70%, transparent);
+      margin: 3.5rem 0;
+      opacity: 0;
+      animation: fadeIn 0.8s ease 0.8s forwards;
+    }
+
+    /* ── VIDEO SECTION ── */
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 1.5rem;
+      opacity: 0.8;
+    }
+
+    .video-glass {
+      width: 100%; max-width: 900px;
+      opacity: 0;
+      animation: fadeSlideUp 0.9s cubic-bezier(.16,1,.3,1) 0.6s forwards;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      backdrop-filter: blur(24px) saturate(1.4);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      overflow: hidden;
+      position: relative;
+      box-shadow:
+        0 8px 32px rgba(0,0,0,0.5),
+        0 1px 0 rgba(255,255,255,0.06) inset,
+        0 0 80px rgba(200,133,42,0.06);
+      transition: box-shadow 0.4s ease, transform 0.4s ease;
+    }
+    .glass-card:hover {
+      box-shadow:
+        0 16px 48px rgba(0,0,0,0.6),
+        0 1px 0 rgba(255,255,255,0.09) inset,
+        0 0 120px rgba(200,133,42,0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Glass shine top-left */
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 60%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      z-index: 1;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+
+    /* ── SPOTIFY PLAYER ── */
+    .player-section {
+      width: 100%; max-width: 480px;
+      margin-top: 4rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.9s cubic-bezier(.16,1,.3,1) 0.9s forwards;
+    }
+
+    .player-card {
+      background: rgba(10, 14, 28, 0.55);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      backdrop-filter: blur(32px) saturate(1.6);
+      -webkit-backdrop-filter: blur(32px) saturate(1.6);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 24px 60px rgba(0,0,0,0.6),
+        0 1px 0 rgba(255,255,255,0.07) inset,
+        0 0 100px rgba(30,215,96,0.05);
+      transition: box-shadow 0.4s ease, transform 0.4s ease;
+    }
+    .player-card:hover {
+      box-shadow:
+        0 32px 80px rgba(0,0,0,0.7),
+        0 1px 0 rgba(255,255,255,0.1) inset,
+        0 0 140px rgba(30,215,96,0.1);
+      transform: translateY(-3px);
+    }
+
+    /* Top shine line */
+    .player-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
+    }
+
+    /* Subtle green glow bottom */
+    .player-card::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: 50%;
+      transform: translateX(-50%);
+      width: 200px; height: 80px;
+      background: radial-gradient(ellipse, rgba(30,215,96,0.12), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Cover art */
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 1.6rem;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+    }
+    .cover-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .player-card:hover .cover-wrap img {
+      transform: scale(1.03);
+    }
+
+    /* Spinning vinyl overlay on hover */
+    .vinyl-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: radial-gradient(circle at center,
+        transparent 30%,
+        rgba(0,0,0,0.12) 60%,
+        rgba(0,0,0,0.04) 100%);
+      pointer-events: none;
+    }
+
+    /* Now Playing badge */
+    .now-playing-badge {
+      position: absolute;
+      top: 12px; left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(30,215,96,0.25);
+      border-radius: 999px;
+      padding: 5px 12px 5px 8px;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #1ED760;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+    }
+
+    /* Equalizer bars animation */
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+    .eq-bars span {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: #1ED760;
+      animation: eq 0s ease-in-out infinite alternate;
+    }
+    .eq-bars span:nth-child(1) { height: 40%; animation-duration: 0.5s; animation-delay: 0s; }
+    .eq-bars span:nth-child(2) { height: 100%; animation-duration: 0.7s; animation-delay: 0.1s; }
+    .eq-bars span:nth-child(3) { height: 60%; animation-duration: 0.4s; animation-delay: 0.2s; }
+    .eq-bars span:nth-child(4) { height: 80%; animation-duration: 0.6s; animation-delay: 0.05s; }
+    .eq-bars span:nth-child(5) { height: 45%; animation-duration: 0.55s; animation-delay: 0.15s; }
+
+    @keyframes eq {
+      from { transform: scaleY(0.3); }
+      to   { transform: scaleY(1); }
+    }
+
+    /* Track info */
+    .track-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.4rem;
+    }
+    .track-meta {}
+    .track-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: #fff;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+    }
+    .track-artist {
+      font-size: 0.82rem;
+      color: var(--silver);
+      opacity: 0.6;
+      margin-top: 3px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Spotify logo link */
+    .spotify-link {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      background: #1ED760;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      color: #000;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .spotify-link:hover {
+      background: #2ddc6f;
+      transform: scale(1.04);
+      box-shadow: 0 6px 20px rgba(30,215,96,0.35);
+    }
+    .spotify-link svg { width: 16px; height: 16px; }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-bottom: 1.2rem;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 38%;
+      background: linear-gradient(90deg, #1ED760, #2ddc6f);
+      border-radius: 999px;
+      position: relative;
+      animation: progress-pulse 3s ease-in-out infinite alternate;
+    }
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      right: -4px; top: 50%;
+      transform: translateY(-50%);
+      width: 9px; height: 9px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(30,215,96,0.6);
+    }
+    @keyframes progress-pulse {
+      from { width: 35%; }
+      to   { width: 65%; }
+    }
+    .progress-times {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.65rem;
+      color: var(--silver);
+      opacity: 0.4;
+      letter-spacing: 0.05em;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .ctrl-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--silver);
+      opacity: 0.55;
+      padding: 4px;
+      transition: opacity 0.2s, transform 0.2s, color 0.2s;
+      display: flex;
+    }
+    .ctrl-btn:hover { opacity: 1; transform: scale(1.12); }
+    .ctrl-btn.play {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: #1ED760;
+      color: #000;
+      opacity: 1;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(30,215,96,0.4);
+    }
+    .ctrl-btn.play:hover {
+      background: #2ddc6f;
+      transform: scale(1.08);
+      box-shadow: 0 6px 24px rgba(30,215,96,0.5);
+    }
+    .ctrl-btn.play svg { margin-left: 2px; }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--silver);
+      opacity: 0.3;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── AMBIENT GLOW ORBS ── */
+    .orb {
+      position: fixed; border-radius: 50%;
+      pointer-events: none; z-index: 3;
+      filter: blur(80px);
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      bottom: -150px; left: -100px;
+      background: radial-gradient(circle, rgba(180,110,30,0.18) 0%, transparent 70%);
+      animation: pulse 8s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      top: -80px; right: -60px;
+      background: radial-gradient(circle, rgba(10,8,4,0.8) 0%, rgba(140,100,50,0.06) 70%);
+      animation: pulse 10s ease-in-out 2s infinite alternate;
+    }
+    @keyframes pulse {
+      from { opacity: 0.6; transform: scale(1); }
+      to   { opacity: 1; transform: scale(1.15); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Video (lokal: BackgroundVideo.mp4 im gleichen Ordner ablegen) -->
+  <div class="bg-video-wrap">
+    <video autoplay muted loop playsinline>
+      <source src="BackgroundVideo.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="bg-overlay"></div>
+  <div class="grain"></div>
+
+  <!-- Ambient Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <main>
+    <nav>
+      <div class="nav-logo">Cre8 &times; Nalim</div>
+      <div class="nav-date">01 · 05 · 2026 &nbsp;— New Release</div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-label">— Out Now</div>
+      <h1 class="hero-title">Jetzt</h1>
+      <p class="hero-artists"><span>Cre8</span> &nbsp;×&nbsp; <span>Nalim</span></p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- YouTube Embed -->
+    <div class="video-glass">
+      <p class="section-label">Musikvideo</p>
+      <div class="glass-card">
+        <div class="video-wrapper" id="yt-wrapper">
+          <a href="https://www.youtube.com/watch?v=6XS26UllABM" target="_blank" rel="noopener noreferrer" style="position:absolute;inset:0;display:block;">
+            <img
+              src="https://img.youtube.com/vi/6XS26UllABM/maxresdefault.jpg"
+              alt="Jetzt – Cre8 x Nalim Musikvideo"
+              style="width:100%;height:100%;object-fit:cover;display:block;"
+            />
+            <!-- Play button overlay -->
+            <div style="
+              position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+              background:rgba(0,0,0,0.25);transition:background 0.2s;
+            " onmouseenter="this.style.background='rgba(0,0,0,0.4)'" onmouseleave="this.style.background='rgba(0,0,0,0.25)'">
+              <div style="
+                width:72px;height:72px;border-radius:50%;
+                background:rgba(255,255,255,0.92);
+                display:flex;align-items:center;justify-content:center;
+                box-shadow:0 4px 24px rgba(0,0,0,0.5);
+                transition:transform 0.2s, box-shadow 0.2s;
+              " onmouseenter="this.style.transform='scale(1.1)';this.style.boxShadow='0 8px 32px rgba(0,0,0,0.6)'"
+                 onmouseleave="this.style.transform='scale(1)';this.style.boxShadow='0 4px 24px rgba(0,0,0,0.5)'">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="#111" style="margin-left:4px"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spotify Player -->
+    <div class="player-section">
+      <p class="section-label">Auf Spotify anhören</p>
+      <a href="https://open.spotify.com/intl-de/track/4ymuUMwGXfqJ26N9xbRAzB?si=xiadgjaDRC-XZUx-LtWD1w" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:block;">
+      <div class="player-card" style="cursor:pointer;">
+
+        <!-- Now Playing row -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.4rem;">
+          <div class="now-playing-badge" style="position:static;">
+            <div class="eq-bars">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            Now Playing
+          </div>
+        </div>
+
+        <!-- Cover Art -->
+        <div class="cover-wrap">
+          <img
+            id="cover-img"
+            src="https://i.scdn.co/image/ab67616d0000b2734e25a18f10e0451f1b15aba6"
+            alt="Jetzt – Cre8 x Nalim Cover"
+            style="background:#1a1208;"
+          />
+          <div class="vinyl-ring"></div>
+        </div>
+
+        <!-- Track info + Spotify button -->
+        <div class="track-info">
+          <div class="track-meta">
+            <div class="track-title">Jetzt</div>
+            <div class="track-artist">Cre8 &times; Nalim</div>
+          </div>
+          <a
+            href="https://open.spotify.com/intl-de/track/4ymuUMwGXfqJ26N9xbRAzB?si=xiadgjaDRC-XZUx-LtWD1w"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="spotify-link">
+            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.19 17.333a.748.748 0 01-1.03.25c-2.818-1.723-6.365-2.112-10.542-1.158a.748.748 0 01-.333-1.46c4.573-1.045 8.497-.595 11.655 1.338a.748.748 0 01.25 1.03zm1.385-3.082a.934.934 0 01-1.285.308c-3.226-1.982-8.143-2.556-11.962-1.398a.934.934 0 01-.543-1.787c4.36-1.325 9.784-.683 13.482 1.592a.934.934 0 01.308 1.285zm.12-3.207c-3.866-2.296-10.244-2.507-13.935-1.387a1.122 1.122 0 01-.652-2.146c4.243-1.289 11.294-1.04 15.753 1.604a1.122 1.122 0 01-1.166 1.929z"/>
+            </svg>
+            Öffnen
+          </a>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-wrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill"></div>
+          </div>
+          <div class="progress-times">
+            <span>1:24</span>
+            <span>3:08</span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+          <!-- Shuffle -->
+          <button class="ctrl-btn" title="Shuffle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          </button>
+          <!-- Prev -->
+          <button class="ctrl-btn" title="Vorheriger">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <!-- Play -->
+          <button class="ctrl-btn play" title="Play">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <!-- Next -->
+          <button class="ctrl-btn" title="Nächster">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <!-- Repeat -->
+          <button class="ctrl-btn" title="Wiederholen">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+          </button>
+        </div>
+
+      </div>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 Cre8 &times; Nalim &nbsp;·&nbsp; All Rights Reserved
+  </footer>
+
+  <script>
+    // Load Spotify cover via oEmbed
+    (async () => {
+      const img = document.getElementById('cover-img');
+      try {
+        const res = await fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/4ymuUMwGXfqJ26N9xbRAzB');
+        const data = await res.json();
+        if (data.thumbnail_url) img.src = data.thumbnail_url;
+      } catch(e) { /* fallback bleibt */ }
+    })();
+
+    // Play button toggle
+    let playing = true;
+    const playBtn = document.querySelector('.ctrl-btn.play');
+    const eqBars = document.querySelectorAll('.eq-bars span');
+    const progressFill = document.querySelector('.progress-bar-fill');
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.innerHTML = playing
+        ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`
+        : `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+
+      eqBars.forEach(b => {
+        b.style.animationPlayState = playing ? 'running' : 'paused';
+      });
+      progressFill.style.animationPlayState = playing ? 'running' : 'paused';
+    });
+  </script>
+</body>
+</html>
